@@ -1,0 +1,414 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Inventory Balance Report{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css">
+
+<style>
+    :root {
+        --bg-dark: #0f172a;
+        --bg-dark-2: #1e293b;
+        --primary: #0ea5e9;
+        --primary-2: #0284c7;
+        --border: #e5e7eb;
+        --text: #111827;
+        --muted: #6b7280;
+        --card-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+        --success-bg: #f0fdf4;
+        --success-text: #166534;
+        --danger-bg: #fef2f2;
+        --danger-text: #b91c1c;
+        --info-bg: #eff6ff;
+        --info-text: #1d4ed8;
+    }
+
+    .page-wrap { padding: 24px 18px 40px; }
+    .report-shell { background: #f8fafc; border-radius: 22px; padding: 0; }
+
+    .report-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        padding: 24px 28px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-dark-2) 55%, #334155 100%);
+        color: #fff;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+        margin-bottom: 18px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .report-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at top right, rgba(14,165,233,0.22), transparent 42%);
+        pointer-events: none;
+    }
+
+    .hero-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 18px;
+        background: rgba(255,255,255,0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: #7dd3fc;
+        backdrop-filter: blur(6px);
+        flex: 0 0 auto;
+    }
+
+    .hero-kicker {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1.4px;
+        color: #7dd3fc;
+        font-weight: 800;
+        margin-bottom: 4px;
+    }
+
+    .hero-title {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1.15;
+    }
+
+    .hero-subtitle {
+        margin: 8px 0 0;
+        color: rgba(255,255,255,0.82);
+        font-size: 14px;
+    }
+
+    .btn-hero {
+        background: linear-gradient(135deg, var(--primary), var(--primary-2));
+        color: #fff !important;
+        border: none;
+        padding: 11px 18px;
+        border-radius: 999px;
+        font-weight: 700;
+        box-shadow: 0 8px 18px rgba(14, 165, 233, 0.28);
+        position: relative;
+        z-index: 1;
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+    .hero-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+
+    .stat-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 16px 18px;
+        box-shadow: var(--card-shadow);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(180deg, var(--primary), #67e8f9);
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 800;
+    }
+
+    .stat-value {
+        font-size: 26px;
+        font-weight: 900;
+        color: var(--text);
+        margin-top: 6px;
+        line-height: 1;
+    }
+
+    .report-panel {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 16px;
+        box-shadow: var(--card-shadow);
+    }
+
+    .table-enterprise {
+        border-collapse: separate !important;
+        border-spacing: 0;
+        width: 100% !important;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .table-enterprise thead th {
+        background-color: #f8fafc;
+        color: #374151;
+        font-weight: 800;
+        text-transform: uppercase;
+        font-size: 11px;
+        padding: 14px !important;
+        border-bottom: 2px solid var(--border);
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .table-enterprise tbody td {
+        padding: 13px 14px !important;
+        border-bottom: 1px solid var(--border);
+        font-size: 14px;
+        color: #374151;
+        vertical-align: middle;
+    }
+
+    .sku-cell .sku-code {
+        font-weight: 800;
+        color: var(--primary-2);
+        display: block;
+    }
+
+    .sku-cell .sku-name {
+        color: var(--muted);
+        font-size: 12px;
+        display: block;
+    }
+
+    .value-badge {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: var(--info-bg);
+        color: var(--info-text);
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .qty-in {
+        color: #16a34a;
+        font-weight: 800;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .qty-out {
+        color: #dc2626;
+        font-weight: 800;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .balance-cell {
+        background: #f0fdf4;
+        color: var(--success-text);
+        font-weight: 900;
+        text-align: right;
+        border-radius: 8px;
+        white-space: nowrap;
+    }
+
+    .balance-value-cell {
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-weight: 900;
+        text-align: right;
+        border-radius: 8px;
+        white-space: nowrap;
+    }
+
+    .dt-buttons .btn-success {
+        background-color: #10b981 !important;
+        border: none !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        margin-right: 10px;
+    }
+
+    .dataTables_filter input {
+        border-radius: 10px !important;
+        border: 1px solid #d1d5db !important;
+        padding: 6px 10px !important;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--muted);
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        margin-bottom: 12px;
+        color: #cbd5e1;
+    }
+
+    @media (max-width: 992px) {
+        .hero-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 768px) {
+        .report-hero {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="container-fluid page-wrap">
+    <div class="report-shell">
+
+        <div class="report-hero">
+            <div class="hero-left">
+                <div class="hero-icon"><i class="fas fa-wallet"></i></div>
+                <div>
+                    <div class="hero-kicker">Inventory Valuation Report</div>
+                    <h2 class="hero-title">Inventory Balance</h2>
+                    <p class="hero-subtitle">Current SKU balances, stock movement summary, and valuation insights</p>
+                </div>
+            </div>
+            <div class="hero-right">
+                <a href="{{ url_for('inventory.inventory_home') }}" class="btn btn-hero">
+                    <i class="fas fa-home me-2"></i> Back to Menu
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-stats">
+            <div class="stat-card">
+                <div class="stat-label">Total SKUs</div>
+                <div class="stat-value">{{ rows|length if rows else 0 }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Positive Balance</div>
+                <div class="stat-value">
+                    {{ rows | selectattr('Balance', 'gt', 0) | list | length if rows else 0 }}
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Units</div>
+                <div class="stat-value">
+                    {{ rows | sum(attribute='Balance') if rows else 0 }}
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Value</div>
+                <div class="stat-value">
+                    {{ "{:,.2f}".format(rows | sum(attribute='BalanceValue')) if rows else "0.00" }}
+                </div>
+            </div>
+        </div>
+
+        <div class="report-panel">
+            {% if rows and rows|length > 0 %}
+            <div class="table-responsive">
+                <table id="inventoryBalanceTable" class="table table-enterprise table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>SKU Code</th>
+                            <th>SKU Name</th>
+                            <th>Face Value</th>
+                            <th>Category</th>
+                            <th>Total In</th>
+                            <th>Total Out</th>
+                            <th>Balance</th>
+                            <th>Balance Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                        <tr>
+                            <td class="fw-bold text-primary">{{ row.SKUCode }}</td>
+                            <td class="sku-cell">
+                                <span class="sku-name" style="font-size:14px; color:#111827; font-weight:700;">
+                                    {{ row.SKUName }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="value-badge">{{ "{:,.2f}".format(row.FaceValue or 0) }}</span>
+                            </td>
+                            <td>{{ row.CategoryName }}</td>
+                            <td class="qty-in">+ {{ row.TotalIn }}</td>
+                            <td class="qty-out">- {{ row.TotalOut }}</td>
+                            <td class="balance-cell">{{ row.Balance }}</td>
+                            <td class="balance-value-cell">{{ "{:,.2f}".format(row.BalanceValue or 0) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-box-open"></i>
+                <h4 class="fw-bold">No inventory balance data found</h4>
+                <p class="mb-0">There are currently no balance records available for display.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+
+<script>
+$(document).ready(function () {
+    $('#inventoryBalanceTable').DataTable({
+        pageLength: 25,
+        order: [[0, 'asc']],
+        dom: '<"d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"lBf>rtip',
+        buttons: [
+            {
+                extend: 'excelHtml5',
+                text: '<i class="fas fa-file-excel me-2"></i> Export Excel',
+                className: 'btn btn-success btn-sm',
+                title: 'Inventory_Balance_Report_' + new Date().toISOString().split('T')[0],
+                exportOptions: {
+                    columns: [0, 1, 2, 3, 4, 5, 6, 7]
+                }
+            }
+        ],
+        language: {
+            search: "",
+            searchPlaceholder: "Search inventory balance..."
+        }
+    });
+
+    $('.dataTables_filter input').addClass('form-control form-control-sm');
+});
+</script>
+
+{% endblock %}

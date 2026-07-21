@@ -1,0 +1,267 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Inventory Flow Report{% endblock %}
+
+{% block content %}
+
+<!-- Standard Stylesheets -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<!-- DataTables Buttons CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css">
+
+<style>
+    :root {
+        --bg-dark: #0f172a;
+        --bg-dark-2: #1e293b;
+        --primary: #2563eb;
+        --primary-2: #1d4ed8;
+        --border: #e5e7eb;
+        --text: #111827;
+        --muted: #6b7280;
+        --card-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .page-wrap { padding: 24px 18px 40px; }
+    .report-shell { background: #f8fafc; border-radius: 22px; padding: 0; }
+
+    .report-hero {
+        display: flex; justify-content: space-between; align-items: center; gap: 20px;
+        padding: 24px 28px; border-radius: 20px;
+        background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-dark-2) 55%, #334155 100%);
+        color: #fff; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+        margin-bottom: 18px; position: relative; overflow: hidden;
+    }
+
+    .report-hero::after {
+        content: ""; position: absolute; inset: 0;
+        background: radial-gradient(circle at top right, rgba(59,130,246,0.22), transparent 42%);
+        pointer-events: none;
+    }
+
+    .hero-left { display: flex; align-items: center; gap: 16px; position: relative; z-index: 1; }
+    .hero-icon {
+        width: 60px; height: 60px; border-radius: 18px; background: rgba(255,255,255,0.12);
+        display: flex; align-items: center; justify-content: center; font-size: 24px;
+        color: #93c5fd; backdrop-filter: blur(6px); flex: 0 0 auto;
+    }
+
+    .hero-kicker { font-size: 12px; text-transform: uppercase; letter-spacing: 1.4px; color: #93c5fd; font-weight: 800; margin-bottom: 4px; }
+    .hero-title { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.15; }
+    .hero-subtitle { margin: 8px 0 0; color: rgba(255,255,255,0.82); font-size: 14px; }
+
+    .btn-hero {
+        background: linear-gradient(135deg, var(--primary), var(--primary-2));
+        color: #fff !important; border: none; padding: 11px 18px; border-radius: 999px;
+        font-weight: 700; box-shadow: 0 8px 18px rgba(37, 99, 235, 0.28);
+        position: relative; z-index: 1; white-space: nowrap;
+    }
+
+    .hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 16px 18px; box-shadow: var(--card-shadow); position: relative; overflow: hidden; }
+    .stat-card::before { content: ""; position: absolute; left: 0; top: 0; width: 4px; height: 100%; background: linear-gradient(180deg, var(--primary), #60a5fa); }
+    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 800; }
+    .stat-value { font-size: 26px; font-weight: 900; color: var(--text); margin-top: 6px; line-height: 1; }
+
+    .report-panel { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 16px; box-shadow: var(--card-shadow); }
+    .table-enterprise { border-collapse: separate !important; border-spacing: 0; width: 100% !important; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .table-enterprise thead th { background-color: #f8fafc; color: #374151; font-weight: 800; text-transform: uppercase; font-size: 11px; padding: 14px !important; border-bottom: 2px solid var(--border); vertical-align: middle; }
+    .table-enterprise tbody td { padding: 13px 14px !important; border-bottom: 1px solid var(--border); font-size: 14px; color: #374151; }
+
+    .sku-cell .sku-code { font-weight: 800; color: var(--primary); display: block; }
+    .sku-cell .sku-name { color: var(--muted); font-size: 12px; display: block; }
+
+    .badge-tx { font-weight: 700; padding: 6px 12px; border-radius: 999px; font-size: 11px; display: inline-flex; align-items: center; gap: 6px; }
+    .tx-damage { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+    .tx-return { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    .tx-transfer { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .tx-default { background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb; }
+
+    .qty-in { color: #16a34a; font-weight: 800; text-align: right; }
+    .qty-out { color: #dc2626; font-weight: 800; text-align: right; }
+    .balance-cell { background: #eff6ff; font-weight: 900; text-align: center; }
+
+    /* Fix to make the Export button look professional in the header */
+    .dt-buttons .btn-success {
+        background-color: #10b981 !important;
+        border: none !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        margin-right: 10px;
+    }
+
+    .column-filter { width: 100%; margin-top: 8px; border-radius: 10px; border: 1px solid #d1d5db; padding: 6px 10px; font-size: 12px; }
+
+    @media (max-width: 992px) { .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+
+<div class="container-fluid page-wrap">
+    <div class="report-shell">
+
+        <div class="report-hero">
+            <div class="hero-left">
+                <div class="hero-icon"><i class="fas fa-exchange-alt"></i></div>
+                <div>
+                    <div class="hero-kicker">Inventory Audit Report</div>
+                    <h2 class="hero-title">Inventory Movement Flow</h2>
+                    <p class="hero-subtitle">Interactive Grid &amp; Real-time SKU Audit</p>
+                </div>
+            </div>
+            <div class="hero-right">
+                <a href="{{ url_for('inventory.inventory_home') }}" class="btn btn-hero">
+                    <i class="fas fa-home me-2"></i> Back to Menu
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-stats">
+            <div class="stat-card">
+                <div class="stat-label">Movements</div>
+                <div class="stat-value">{{ movement_count or 0 }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Today</div>
+                <div class="stat-value">{{ today_count or 0 }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Transfers</div>
+                <div class="stat-value">{{ transfer_count or 0 }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Damages</div>
+                <div class="stat-value">{{ damage_count or 0 }}</div>
+            </div>
+        </div>
+
+        <div class="report-panel">
+            {% if data and data|length > 0 %}
+            <div class="table-responsive">
+                <table id="inventoryFlowTable" class="table table-enterprise table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Date &amp; Time</th>
+                            <th>Transaction #</th>
+                            <th>Type</th>
+                            <th>Reference</th>
+                            <th>SKU Information</th>
+                            <th>Source WH</th>
+                            <th>Destination WH</th>
+                            <th>Dir</th>
+                            <th>Qty In</th>
+                            <th>Qty Out</th>
+                            <th>Balance</th>
+                            <th>Notes</th>
+                        </tr>
+                        <tr>
+                            <th></th><th></th>
+                            <th><select class="column-filter"><option value="">All Types</option></select></th>
+                            <th></th>
+                            <th><select class="column-filter"><option value="">All SKUs</option></select></th>
+                            <th></th><th></th><th></th><th></th><th></th><th></th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in data %}
+                        <tr>
+                            <td class="text-nowrap text-muted">{{ row['TransactionDate'].strftime('%Y-%m-%d %H:%M') if row['TransactionDate'] else '-' }}</td>
+                            <td class="fw-bold">#{{ row['TransactionNo'] }}</td>
+                            <td>
+                                {% set tx = row['TransactionTypeCode'] or '' %}
+                                <span class="badge-tx {% if 'DAMAGE' in tx %}tx-damage{% elif 'RETURN' in tx %}tx-return{% elif 'TRANSFER' in tx %}tx-transfer{% else %}tx-default{% endif %}">
+                                    {{ tx }}
+                                </span>
+                            </td>
+                            <td>{{ row['ReferenceNo'] or '-' }}</td>
+                            <td class="sku-cell">
+                                <span class="sku-code">{{ row['SKUCode'] }}</span>
+                                <span class="sku-name">{{ row['SKUName'] }}</span>
+                            </td>
+                            <td class="text-center fw-bold">{{ row['SourceWarehouseCode'] or '-' }}</td>
+                            <td class="text-center fw-bold">{{ row['DestinationWarehouseCode'] or '-' }}</td>
+                            <td class="text-center fw-bold">{{ row['Direction'] or '-' }}</td>
+                            <td class="qty-in">{% if row['QtyIn'] is not none %}+ {{ row['QtyIn'] }}{% else %}-{% endif %}</td>
+                            <td class="qty-out">{% if row['QtyOut'] is not none %}- {{ row['QtyOut'] }}{% else %}-{% endif %}</td>
+                            <td class="balance-cell">{{ row['RunningBalance'] }}</td>
+                            <td class="text-muted small">{{ row['Notes'] or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-box-open"></i>
+                <h4 class="fw-bold">No movement history found</h4>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Scripts in correct order -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<!-- Export functionality requirements -->
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+
+<script>
+$(document).ready(function () {
+    var table = $('#inventoryFlowTable').DataTable({
+        pageLength: 25,
+        order: [[0, 'desc']],
+        // 'B' is essential here - it tells DataTables to render the Buttons
+        dom: '<"d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"lBf>rtip',
+        buttons: [
+            {
+                extend: 'excelHtml5',
+                text: '<i class="fas fa-file-excel me-2"></i> Export Excel',
+                className: 'btn btn-success btn-sm',
+                title: 'Inventory_Flow_Report_' + new Date().toISOString().split('T')[0],
+                exportOptions: {
+                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] // Export all columns
+                }
+            }
+        ],
+        language: {
+            search: "",
+            searchPlaceholder: "Global Search..."
+        },
+        initComplete: function () {
+            var api = this.api();
+
+            function fillSelect(columnIndex, selector) {
+                var column = api.column(columnIndex);
+                var select = $(selector);
+                var values = [];
+
+                column.data().each(function (d) {
+                    var text = $('<div>').html(d).text().trim();
+                    if (text && values.indexOf(text) === -1) {
+                        values.push(text);
+                    }
+                });
+
+                values.sort().forEach(function (val) {
+                    select.append('<option value="' + val.replace(/"/g, '&quot;') + '">' + val + '</option>');
+                });
+
+                select.on('change', function () {
+                    var value = $.fn.dataTable.util.escapeRegex($(this).val());
+                    column.search(value ? '^' + value + '$' : '', true, false).draw();
+                });
+            }
+
+            fillSelect(2, 'thead tr:eq(1) th:eq(2) select'); // Type
+            fillSelect(4, 'thead tr:eq(1) th:eq(4) select'); // SKU
+
+            $('.dataTables_filter input').addClass('form-control form-control-sm');
+        }
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,262 @@
+{% extends "layout/base.html" %}
+
+{% block content %}
+
+<style>
+body {
+    background-color: #f1f5f9;
+    font-family: "Inter", "Segoe UI", Roboto, sans-serif;
+}
+
+.dashboard-wrapper {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.hero-panel {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    color: white;
+    padding: 24px 30px;
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.hero-logo-small {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    background: white;
+    padding: 6px;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.hero-text-area h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.03em;
+}
+
+.hero-text-area p {
+    font-size: 0.9rem;
+    margin: 2px 0 0 0;
+    opacity: 0.75;
+}
+
+.ops-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.ops-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px;
+    text-decoration: none;
+    color: #1e293b;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.2s ease-in-out;
+    position: relative;
+}
+
+.ops-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 15px;
+    bottom: 15px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: #cbd5e1;
+    transition: width 0.2s ease;
+}
+
+.ops-card:hover {
+    transform: translateY(-3px);
+    border-color: transparent;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    color: #1e293b;
+}
+
+.ops-card:hover::before {
+    width: 6px;
+}
+
+.card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-left: 8px;
+    margin-bottom: 4px;
+}
+
+.card-desc {
+    font-size: 0.82rem;
+    color: #64748b;
+    margin-left: 8px;
+    line-height: 1.4;
+}
+
+.theme-initial::before  { background-color: #1e293b; }
+.theme-buy::before      { background-color: #10b981; }
+.theme-sell::before     { background-color: #ef4444; }
+.theme-transfer::before { background-color: #6366f1; }
+.theme-damage::before   { background-color: #b91c1c; }
+.theme-expiry::before   { background-color: #f59e0b; }
+.theme-return::before   { background-color: #3b82f6; }
+.theme-report::before   { background-color: #0ea5e9; }
+
+.theme-initial:hover  { background-color: #f8fafc; }
+.theme-buy:hover      { background-color: #f0fdf4; }
+.theme-sell:hover     { background-color: #fef2f2; }
+.theme-transfer:hover { background-color: #eef2ff; }
+.theme-damage:hover   { background-color: #fff1f2; }
+.theme-expiry:hover   { background-color: #fffbeb; }
+.theme-return:hover   { background-color: #eff6ff; }
+.theme-report:hover   { background-color: #f0f9ff; }
+
+.report-divider {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0 4px 0;
+    padding-top: 8px;
+}
+
+.report-divider span {
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+.report-divider::before,
+.report-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #cbd5e1;
+}
+
+.panel-footer {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px dashed #cbd5e1;
+    text-align: center;
+}
+
+.btn-home {
+    display: inline-block;
+    padding: 10px 22px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #1e293b;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    border: 1px solid #cbd5e1;
+}
+
+.btn-home:hover {
+    background: #0f172a;
+    color: white;
+    border-color: #0f172a;
+}
+
+@media (max-width: 600px) {
+    .dashboard-wrapper { margin: 10px auto; padding: 10px; }
+    .hero-panel { flex-direction: column; text-align: center; padding: 20px; }
+    .ops-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="dashboard-wrapper">
+
+<div class="hero-panel">
+    <img src="{{ url_for('static', filename='images/SEO.jpg') }}" alt="SEO Logo" class="hero-logo-small">
+    <div class="hero-text-area">
+        <h1>Inventory Operations</h1>
+        <p>Select an action to begin management.</p>
+    </div>
+</div>
+
+<div class="ops-grid">
+
+<a href="{{ url_for('inventory.initial') }}" class="ops-card theme-initial">
+<div class="card-title"><i class="bi bi-clipboard-data"></i> Initial Inventory</div>
+<div class="card-desc">Audit and baseline stock setup.</div>
+</a>
+
+<a href="{{ url_for('inventory.buy') }}" class="ops-card theme-buy">
+<div class="card-title"><i class="bi bi-cart-plus"></i> Buy Gift Cards</div>
+<div class="card-desc">Inbound purchase entries.</div>
+</a>
+
+<a href="{{ url_for('inventory.sell') }}" class="ops-card theme-sell">
+<div class="card-title"><i class="bi bi-cash-stack"></i> Donate Gift Cards</div>
+<div class="card-desc">Outbound sales transactions.</div>
+</a>
+
+<a href="{{ url_for('inventory.transfer') }}" class="ops-card theme-transfer">
+<div class="card-title"><i class="bi bi-arrow-left-right"></i> Warehouse Transfer</div>
+<div class="card-desc">Inter-location stock movement.</div>
+</a>
+
+<a href="{{ url_for('inventory.damage') }}" class="ops-card theme-damage">
+<div class="card-title"><i class="bi bi-exclamation-octagon"></i> Damage</div>
+<div class="card-desc">Remove damaged unit records.</div>
+</a>
+
+<a href="{{ url_for('inventory.expiry') }}" class="ops-card theme-expiry">
+<div class="card-title"><i class="bi bi-hourglass-split"></i> Expiry</div>
+<div class="card-desc">Manage end-of-life inventory.</div>
+</a>
+
+<a href="{{ url_for('inventory.inventory_return') }}" class="ops-card theme-return">
+<div class="card-title"><i class="bi bi-arrow-return-left"></i> Return</div>
+<div class="card-desc">Process customer/vendor returns.</div>
+</a>
+
+<a href="{{ url_for('inventory.initial') }}" class="ops-card theme-initial">
+<div class="card-title"><i class="bi bi-sliders"></i> Stock Adjustment</div>
+<div class="card-desc">Manual inventory correction.</div>
+</a>
+
+<div class="report-divider">
+    <span>Reports</span>
+</div>
+
+<a href="{{ url_for('inventory.inventory_flow') }}" class="ops-card theme-report">
+<div class="card-title"><i class="bi bi-diagram-3"></i> Inventory Flow</div>
+<div class="card-desc">View full inventory transaction report.</div>
+</a>
+
+<!-- ✅ New Inventory Balance Menu -->
+<a href="{{ url_for('inventory.inventory_balance_view') }}" class="ops-card theme-report">
+<div class="card-title"><i class="bi bi-wallet2"></i> Inventory Balance</div>
+<div class="card-desc">View current gift card balances and valuation.</div>
+</a>
+
+</div>
+
+<div class="panel-footer">
+<br><br>
+<a href="/" class="btn-home">🏠 Back to Home</a>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+{% endblock %}

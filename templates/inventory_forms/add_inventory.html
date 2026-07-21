@@ -1,0 +1,62 @@
+{% extends "layout/base.html" %}
+
+{% block content %}
+<div class="container">
+<h2>Inventory Adjustment</h2>
+<hr>
+
+<form method="POST" style="max-width:500px;">
+
+<div style="margin-bottom:15px;">
+<label>Warehouse</label><br>
+<select name="warehouse" required style="width:100%; padding:8px;">
+<option value="">-- Select Warehouse --</option>
+{% for w in warehouses %}
+<option value="{{w.WarehouseCode}}">
+{{w.WarehouseCode}} - {{w.WarehouseName}}
+</option>
+{% endfor %}
+</select>
+</div>
+
+<div style="margin-bottom:15px;">
+<label>SKU</label><br>
+<select name="sku" required style="width:100%; padding:8px;">
+<option value="">-- Select SKU --</option>
+{% for s in skus %}
+<option value="{{s.SKUCode}}">
+{{s.SKUCode}} - {{s.SKUName}}
+</option>
+{% endfor %}
+</select>
+</div>
+
+<div style="margin-bottom:15px;">
+<label>Adjustment Quantity (+/-)</label><br>
+<input type="number" name="quantity" required style="width:100%; padding:8px;">
+</div>
+
+<div style="margin-bottom:15px;">
+<label>Reason</label><br>
+<input type="text" name="reason" placeholder="Damage / Count correction" style="width:100%; padding:8px;">
+</div>
+
+<div style="margin-bottom:15px;">
+<label>Handled By</label><br>
+<select name="user" style="width:100%; padding:8px;">
+<option value="">-- Select User --</option>
+{% for u in users %}
+<option value="{{u.UserName}}">
+{{u.UserName}} - {{u.FullName}}
+</option>
+{% endfor %}
+</select>
+</div>
+
+<button type="submit" style="padding:10px 20px;background:#ffc107;color:black;border:none;">
+Adjust Inventory
+</button>
+
+</form>
+</div>
+{% endblock %}

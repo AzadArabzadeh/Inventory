@@ -1,0 +1,218 @@
+body {
+    font-family: Arial;
+    background-color: #f4f6f9;
+    margin: 0;
+}
+
+.navbar {
+    background: #1f2937;
+    color: white;
+    padding: 15px;
+}
+
+.navbar a {
+    color: white;
+    margin-left: 20px;
+    text-decoration: none;
+}
+
+.container {
+    padding: 30px;
+}
+
+form {
+    background: white;
+    padding: 20px;
+    width: 400px;
+    border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+label {
+    display: block;
+    margin-top: 10px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+}
+
+button {
+    margin-top: 15px;
+    padding: 10px;
+    width: 100%;
+    background: #2563eb;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+.alert {
+    padding: 10px;
+    margin-bottom: 15px;
+}
+
+.success {
+    background-color: #d4edda;
+}
+
+.danger {
+    background-color: #f8d7da;
+}
+    .hero-left {
+        display: flex;
+        align-items: center;
+        gap: 25px; /* Increased gap for the bigger logo */
+    }
+
+    .hero-logo {
+        width: 90px;  /* Increased from 64px */
+        height: 90px; /* Increased from 64px */
+        object-fit: contain;
+        background: rgba(255, 255, 255, 0.12); /* Slightly brighter background to make it pop */
+        padding: 12px; /* More breathing room inside the box */
+        border-radius: 18px; /* Softer rounded corners */
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3); /* Deeper shadow for the larger icon */
+        transition: transform 0.3s ease;
+    }
+
+    /* Subtle hover effect for the logo itself */
+    .hero-logo:hover {
+        transform: scale(1.05);
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .hero-text h1 {
+        margin: 0;
+        font-size: 2.2rem; /* Slightly larger text to match the big logo */
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: 0.2px;
+    }
+<style>
+.report-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 22px 28px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+    color: #fff;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+}
+
+.report-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top right, rgba(59,130,246,0.20), transparent 40%);
+    pointer-events: none;
+}
+
+.hero-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    z-index: 1;
+}
+
+.hero-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: #93c5fd;
+    backdrop-filter: blur(6px);
+}
+
+.hero-kicker {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    color: #93c5fd;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.hero-title {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.hero-subtitle {
+    margin: 8px 0 0;
+    color: rgba(255,255,255,0.82);
+    font-size: 14px;
+}
+
+.btn-hero {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff !important;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-weight: 700;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+    position: relative;
+    z-index: 1;
+}
+
+.btn-hero:hover {
+    transform: translateY(-1px);
+    color: #fff !important;
+}
+
+.hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.04);
+}
+
+.stat-label {
+    font-size: 12px;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 800;
+    color: #111827;
+    margin-top: 6px;
+}
+
+@media (max-width: 768px) {
+    .report-hero {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .hero-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+</style>
